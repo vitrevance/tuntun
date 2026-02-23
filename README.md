@@ -6,14 +6,14 @@ Tuntun is a lightweight TCP tunneling solution that allows you to securely route
 
 ```
 ┌─────────────┐       ┌───────────────┐
-│   Client    │──────►│  Tuntun Server│
+│   Client    │──────►│ Tuntun Server │
 │ Applications│       │ (SOCKS5/HTTP) │
 └─────────────┘       └───────────────┘
                               │
                               ▼
 ┌─────────────┐       ┌──────────────┐
-│ Destination │◄──────│ Proxy Client │
-│   Services  │       │ (HTTP/SOCKS5)│
+│ Destination │◄──────│ Tuntun Client│
+│   Services  │       │              │
 └─────────────┘       └──────────────┘
 ```
 
