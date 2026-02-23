@@ -1,0 +1,38 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd",
+            "args": [
+                "-m",
+                "server",
+                "-t",
+                "12345678",
+                "-a",
+                ":8888",
+                "-p",
+                ":1080"
+            ]
+        },
+        {
+            "name": "Client",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd",
+            "args": [
+                "-m",
+                "client",
+                "-t",
+                "12345678",
+                "-a",
+                "ws://127.0.0.1:8888/tunnel",
+            ]
+        }
+    ],
+    "compounds": []
+}
