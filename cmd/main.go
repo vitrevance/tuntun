@@ -35,11 +35,12 @@ func main() {
 	}
 
 	// Handle server mode
-	if *mode == "server" {
+	switch *mode {
+	case "server":
 		runServer(*token, *address, *proxyAddr)
-	} else if *mode == "client" {
+	case "client":
 		runClient(*token, *address)
-	} else {
+	default:
 		log.Fatalf("Invalid mode: %s. Use 'server' or 'client'", *mode)
 	}
 }

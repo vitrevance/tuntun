@@ -1,155 +1,95 @@
-"# TunTun - Secure Tunneling Application
+# Tuntun - TCP Tunnel over WebSocket
 
-TunTun is a secure client-server application that implements encrypted communication using ECDH key exchange and AES-GCM encryption.
+Tuntun is a lightweight TCP tunneling solution that allows you to securely route TCP traffic over WebSocket connections. It consists of a server and client component that work together to establish tunnels for various networking applications.
 
-## Features
-
-- Secure ECDH (X25519) key exchange
-- AES-GCM encryption for data transmission
-- Client-server architecture
-- Protocol-based message exchange
-- Configurable settings via YAML files
-- Interactive client with encrypted messaging
-- Graceful shutdown handling
-
-## Project Structure
+## Architecture
 
 ```
-.
-├── cmd/
-│   ├── main.go         # Main application entry point
-│   └── test_client.go  # Simple test client
-├── configs/
-│   ├── client.yaml     # Client configuration
-│   └── server.yaml     # Server configuration
-├── internal/
-│   ├── config/         # Configuration handling
-│   ├── crypto/         # Encryption/decryption utilities
-│   ├── keyexchange/    # ECDH key exchange implementation
-│   ├── network/        # Client and server networking
-│   └── protocol/       # Message protocol definitions
+┌─────────────┐       ┌───────────────┐
+│   Client    │──────►│  Tuntun Server│
+│ Applications│       │ (SOCKS5/HTTP) │
+└─────────────┘       └───────────────┘
+                              │
+                              ▼
+┌─────────────┐       ┌──────────────┐
+│ Destination │◄──────│ Proxy Client │
+│   Services  │       │ (HTTP/SOCKS5)│
+└─────────────┘       └──────────────┘
 ```
 
-## Getting Started
+## How It Works
+
+1. **Server Setup**: The Tuntun server listens for WebSocket connections from authenticated clients
+2. **Client Connection**: Clients connect to the server using a bearer token for authentication
+3. **Proxy Integration**: The server can run an HTTP/SOCKS5 proxy to transfer traffic
+4. **Tunnel Creation**: When a proxy receives a connection request, it creates a tunnel through the WebSocket to the client
+5. **Data Transfer**: TCP data is encapsulated and transferred bidirectionally over the WebSocket connection
+
+## Installation
+
+### Prerequisites
+
+- Go 1.24 or higher
+- Git
+
+### Building from Source
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/tuntun.git
+cd tuntun
+
+# Build the application
+go build -o tuntun cmd/main.go
+
+# Or install directly
+go install cmd/main.go
+```
+
+## Usage
 
 ### Running the Server
 
 ```bash
-go run cmd/main.go -mode server -port 8080
-```
-
-Or with a configuration file:
-
-```bash
-go run cmd/main.go -mode server -config configs/server.yaml
+# Start server with WS at 8080 and SOCKS5/HTTP proxy at 1080
+./tuntun -m server -t YOUR_SECRET_TOKEN -a :8080 -p :1080
 ```
 
 ### Running the Client
 
 ```bash
-go run cmd/main.go -mode client -server localhost:8080
+# Connect to server
+./tuntun -m client -t YOUR_SECRET_TOKEN -a ws://server-address:8080/tunnel
 ```
 
-Or with a configuration file:
+### Environment Variables
 
-```bash
-go run cmd/main.go -mode client -config configs/client.yaml
-```
+All command-line flags can also be set using environment variables:
 
-### Running the Test Client
+| Flag | Environment Variable | Description |
+|------|---------------------|-------------|
+| `-m` | `MODE` | Operation mode (`server` or `client`) |
+| `-t` | `TOKEN` | Authentication token |
+| `-a` | `ADDRESS` | Listen address (server) or server address (client) |
+| `-p` | `PROXY_ADDR` | Proxy listen address (server only) |
 
-```bash
-go run cmd/test_client.go
-```
+### Using the Proxy
 
-## Configuration
+When running the server with proxy enabled (`-p` flag), you can configure your applications to use:
 
-### Server Configuration (configs/server.yaml)
+- **HTTP Proxy**: `http://server-ip:proxy-port`
+- **SOCKS5 Proxy**: `socks5://server-ip:proxy-port`
 
-```yaml
-listen_address: ":8080"
-socks5_address: ":1080"
-allowed_clients:
-  - "client1"
-  - "client2"
-private_key_data: "configs/server.key"
-```
+## Security Considerations
 
-### Client Configuration (configs/client.yaml)
+- Always use strong, unique tokens for authentication
+- Consider running the server behind TLS termination (nginx, etc.)
+- Restrict access to the server using firewall rules
+- Regularly rotate authentication tokens
 
-```yaml
-server_address: "localhost:8080"
-server_public_key_data: "8520f0098930a754a12a1d09b7d0b3a2c8c9f0d5e6a7b8c9d0e1f2a3b4c5d6e7"
-```
+## Use Cases
 
-## Protocol
-
-The application uses a custom protocol with the following message types:
-
-1. **ServerHello** - Server sends its identity public key
-2. **ClientHello** - Client sends its identity public key
-3. **ServerKeyExchange** - Server sends its ephemeral public key
-4. **ClientKeyExchange** - Client sends its ephemeral public key
-5. **EncryptedData** - Encrypted application data
-6. **Heartbeat** - Keep-alive messages
-7. **Disconnect** - Connection termination notification
-
-## Security
-
-- ECDH X25519 for key exchange
-- AES-256-GCM for data encryption
-- Unique ephemeral keys for each session
-- Secure random nonce generation
-
-## Development
-
-### Running Tests
-
-```bash
-go test ./...
-```
-
-### Building
-
-```bash
-go build -o tuntun cmd/main.go
-```
-
-## Current Implementation Status
-
-✅ **Phase 1: Core Infrastructure**
-- Basic TCP server implementation
-- Simple client that can connect to server
-- Basic message passing between client and server
-- Command-line argument parsing
-
-✅ **Phase 2: Key Exchange Implementation**
-- Implemented ECDH X25519 key exchange
-- Server authentication via public key
-- Session key generation and agreement
-- Protection against MITM attacks
-
-✅ **Phase 3: Encryption Implementation**
-- Implemented AES-256-GCM encryption for tunnel traffic
-- Integrated with ECDH-generated session keys
-- Encrypt/decrypt functions for data transmission
-
-🔄 **Phase 4: Tunnel Functionality** (In Progress)
-- Traffic capture and forwarding
-- Basic packet encapsulation
-- Connection management
-- Tunnel protocol implementation
-
-## Future Enhancements
-
-- SOCKS5 proxy implementation
-- Mutual authentication
-- Session resumption
-- Perfect forward secrecy enforcement
-- Connection pooling
-- Rate limiting
-- Logging framework
-- Web-based management interface
-- HTTP CONNECT tunneling
-- UDP support
-"
+- **Bypassing Firewalls**: Access internal services from outside a restrictive network
+- **Secure Remote Access**: Provide secure access to development environments
+- **Service Exposure**: Expose local services to the internet securely
+- **Traffic Inspection**: Intercept and inspect HTTP/SOCKS traffic for analysis
