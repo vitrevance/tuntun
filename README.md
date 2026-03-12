@@ -91,5 +91,3 @@ When running the server with proxy enabled (`-p` flag), you can configure your a
 
 - **Bypassing Firewalls**: Access internal services from outside a restrictive network
 - **Secure Remote Access**: Provide secure access to development environments
-- **Service Exposure**: Expose local services to the internet securely
-- **Traffic Inspection**: Intercept and inspect HTTP/SOCKS traffic for analysis

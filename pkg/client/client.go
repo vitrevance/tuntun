@@ -130,6 +130,7 @@ func (c *TunnelClient) Start() error {
 			_, err := conn.Write(message[8:])
 			if err != nil {
 				conn.Close()
+				c.writeBinary(message[:8])
 			}
 		}
 	}
